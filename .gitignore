@@ -1,0 +1,58 @@
+# =========================
+# Qt / Build
+# =========================
+
+build/
+build-*/
+*.user
+*.user.*
+*.pro.user
+*.pro.user.*
+
+# Qt Creator
+.qtc_clangd/
+.qtc/
+CMakeLists.txt.user
+
+# =========================
+# Compiled binaries
+# =========================
+
+*.exe
+*.dll
+*.o
+*.obj
+*.a
+*.lib
+*.pdb
+
+# =========================
+# Debug / Release
+# =========================
+
+debug/
+release/
+
+# =========================
+# Visual Studio / MinGW
+# =========================
+
+.vs/
+*.suo
+*.vcxproj.user
+
+# =========================
+# OS
+# =========================
+
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# =========================
+# Temporary files
+# =========================
+
+*.log
+*.tmp
+*.bak
