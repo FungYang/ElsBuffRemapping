@@ -38,6 +38,7 @@ target_link_libraries(BuffOverla
     PRIVATE
         Qt::Core
         Qt::Widgets
+        d3d11 dxgi
 )
 target_compile_definitions(${PROJECT_NAME} PRIVATE
     $<$<CONFIG:Release>:QT_NO_DEBUG_OUTPUT>

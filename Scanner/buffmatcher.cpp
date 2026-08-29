@@ -151,11 +151,11 @@ void BuffMatcher::match(
         double score = 0.0;
 
 
-        qDebug()
-            << "MATCH DEBUG:"
-            << "area:" << area.size()
-            << "template:" << templ.image.size()
-            << "offset:" << globalOffset;
+        // qDebug()
+        //     << "MATCH DEBUG:"
+        //     << "area:" << area.size()
+        //     << "template:" << templ.image.size()
+        //     << "offset:" << globalOffset;
 
 
         QRect found =
@@ -256,20 +256,22 @@ double BuffMatcher::compareImages(
     /*
      * FAST FILTER
      *
-     * m_fastTolerance è la percentuale massima
-     * di campioni diversi consentita.
-     *
-     * Esempio:
-     *
-     * 80 = possono essere diversi fino all'80%
-     *      dei 16 campioni.
-     *
-     * Se si supera questa percentuale,
-     * il candidato viene scartato.
+     * Stessa logica di prima: fino a m_fastTolerance %
+     * dei 16 campioni possono essere diversi.
+     * La soglia viene calcolata UNA VOLTA sola prima del
+     * ciclo, cosi' dentro si fa solo un confronto intero
+     * invece di una divisione ad ogni campione diverso.
      */
 
 
     constexpr int sampleCount = 16;
+
+
+    const int maxDifferentSamples =
+        static_cast<int>(
+            (m_fastTolerance / 100.0) *
+            sampleCount
+            );
 
 
     const int sampleX[sampleCount] =
@@ -386,21 +388,7 @@ double BuffMatcher::compareImages(
             ++differentSamples;
 
 
-            const double fastRatio =
-                static_cast<double>(
-                    differentSamples
-                    )
-                /
-                static_cast<double>(
-                    sampleCount
-                    );
-
-
-            const double fastPercent =
-                fastRatio * 100.0;
-
-
-            if(fastPercent > m_fastTolerance)
+            if(differentSamples > maxDifferentSamples)
             {
                 return 0.0;
             }
@@ -410,24 +398,12 @@ double BuffMatcher::compareImages(
 
     /*
      * CONFRONTO COMPLETO
-     */
-
-    int differentPixels = 0;
-
-
-    /*
-     * m_matchThreshold rappresenta la percentuale
-     * minima richiesta.
      *
-     * Esempio:
-     *
-     * m_matchThreshold = 70
-     *
-     * significa che almeno il 70% dei pixel
-     * deve essere uguale.
-     *
-     * Quindi la percentuale massima di pixel
-     * diversi è:
+     * Stessa idea: la soglia massima di pixel diversi
+     * viene calcolata UNA VOLTA sola come intero prima
+     * del ciclo, cosi' dentro il doppio for si fa solo
+     * un confronto tra interi invece di una divisione
+     * double ad ogni pixel diverso trovato.
      */
 
     const double maxDifferentRatio =
@@ -435,6 +411,16 @@ double BuffMatcher::compareImages(
         (
             m_matchThreshold / 100.0
             );
+
+
+    const int maxDifferentPixels =
+        static_cast<int>(
+            maxDifferentRatio *
+            total
+            );
+
+
+    int differentPixels = 0;
 
 
     for(int y = 0;
@@ -500,22 +486,19 @@ double BuffMatcher::compareImages(
                 ++differentPixels;
 
 
-                const double ratio =
-                    static_cast<double>(
-                        differentPixels
-                        )
-                    /
-                    static_cast<double>(
-                        total
-                        );
-
-
                 /*
-                 * Non può più raggiungere
-                 * la soglia richiesta.
+                 * Non puo' piu' raggiungere
+                 * la soglia richiesta:
+                 * calcoliamo il punteggio finale
+                 * SOLO qui, all'uscita, non ad ogni
+                 * iterazione.
                  */
-                if(ratio > maxDifferentRatio)
+                if(differentPixels > maxDifferentPixels)
                 {
+                    const double ratio =
+                        static_cast<double>(differentPixels) /
+                        static_cast<double>(total);
+
                     return
                         (1.0 - ratio)
                         * 100.0;
@@ -594,11 +577,11 @@ QRect BuffMatcher::findMatch(
                         );
 
 
-                qDebug()
-                    << "NEW BEST:"
-                    << bestScore
-                    << "% at"
-                    << best;
+                // qDebug()
+                //     << "NEW BEST:"
+                //     << bestScore
+                //     << "% at"
+                //     << best;
 
 
                 if(
@@ -612,12 +595,12 @@ QRect BuffMatcher::findMatch(
     }
 
 
-    qDebug()
-        << "FIND MATCH RESULT:"
-        << "bestScore:"
-        << bestScore
-        << "bestRect:"
-        << best;
+    // qDebug()
+    //     << "FIND MATCH RESULT:"
+    //     << "bestScore:"
+    //     << bestScore
+    //     << "bestRect:"
+    //     << best;
 
 
     return best;

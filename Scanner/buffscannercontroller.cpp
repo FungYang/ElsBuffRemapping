@@ -5,6 +5,7 @@
 
 #include <QDebug>
 #include <QDateTime>
+#include <QElapsedTimer>
 
 
 BuffScannerController::BuffScannerController(
@@ -186,11 +187,6 @@ void BuffScannerController::scan()
             m_screenManager->currentScreenIndex()
             );
 
-    qDebug()
-        << "Scanner area:"
-        << area;
-
-
 
     if(area.isNull())
     {
@@ -199,12 +195,18 @@ void BuffScannerController::scan()
     }
 
 
+    QElapsedTimer perfTimer;
+    perfTimer.start();
+
 
     QImage areaImage =
         ScreenCapture::captureRegion(
             m_screenManager->currentScreen(),
             area
             );
+
+
+    qint64 captureNs = perfTimer.nsecsElapsed();
 
 
     if(areaImage.isNull())
@@ -218,6 +220,18 @@ void BuffScannerController::scan()
         areaImage,
         area.topLeft()
         );
+
+
+    qint64 totalNs = perfTimer.nsecsElapsed();
+    qint64 matchNs = totalNs - captureNs;
+
+
+    qDebug() << "SCAN CYCLE:"
+             << "CAPTURE =" << captureNs / 1000000.0 << "ms"
+             << "MATCH ="   << matchNs   / 1000000.0 << "ms"
+             << "TOTAL ="   << totalNs   / 1000000.0 << "ms"
+             << "(timer interval = 100 ms)";
+
 
     qint64 now =
         QDateTime::currentMSecsSinceEpoch();
